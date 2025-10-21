@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+   
+  <div class="container">
+    <h2>Customer Login</h2>
+    <input type="text" id="custEmail" placeholder="Email" />
+    <input type="password" id="custPassword" placeholder="Password" />
+    <button class="btn" onclick="customerLogin()">Login</button>
+    <p>New Customer? <a href="#" onclick="customerSignup()">Signup</a></p>
+  </div>
+
+  <script>
+    function customerSignup() {
+      let email = prompt("Enter your email:");
+      let pass = prompt("Enter your password:");
+      if (email && pass) {
+        let customers = JSON.parse(localStorage.getItem("customers")) || [];
+        if (customers.find(c => c.email === email)) return alert("Customer already exists!");
+        customers.push({ email, pass });
+        localStorage.setItem("customers", JSON.stringify(customers));
+        alert("Signup successful! Please login.");
+      }
+    }
+
+    function customerLogin() {
+      let email = document.getElementById("custEmail").value;
+      let pass = document.getElementById("custPassword").value;
+      let customers = JSON.parse(localStorage.getItem("customers")) || [];
+      let found = customers.find(c => c.email === email && c.pass === pass);
+      if (found) {
+        localStorage.setItem("loggedInCustomer", email);
+        window.location.href = "customer-view.html";
+      } else {
+        alert("Invalid credentials!");
+      }
+    }
+  </script>
+</body>
+</html>

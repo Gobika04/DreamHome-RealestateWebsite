@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>View Properties</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Available Properties</h2>
+    <div class="buttons">
+    <button class="btn" onclick="goTorenttoown()">RentToOwn</button>
+      <button class="btn" onclick="goToBookings()">My Bookings</button>
+      <button class="btn" onclick="logout()">Logout</button>
+    </div>
+    <input type="text" id="search" placeholder="Search by location" onkeyup="searchProperties()" />
+    
+    <div class="properties-container" id="propertyList"></div>
+  </div>
+
+  <script>
+     function goTorenttoown() {
+      window.location.href = "rent-to-own.html";
+    }
+    const customer = localStorage.getItem("loggedInCustomer");
+
+    function showProperties(filtered = null) {
+      let properties = JSON.parse(localStorage.getItem("properties")) || [];
+      if (filtered) properties = filtered;
+
+      let list = document.getElementById("propertyList");
+      list.innerHTML = "";
+
+      if (properties.length === 0) {
+        list.innerHTML = "<p>No properties available.</p>";
+        return;
+      }
+
+      properties.forEach((p) => {
+        const isBooked = p.booked;
+
+        list.innerHTML += `
+          <div class="property-card">
+            <img src="${p.image}" alt="Property Image" />
+            <h4>${p.title}</h4>
+            <p>${p.location} | ₹${p.price}</p>
+            ${
+              isBooked
+                ? `<p style="color:red; font-weight:bold;">Booked</p>`
+                : `<button class="btn" onclick="bookProperty('${p.title}')">Book Now</button>`
+            }
+          </div>`;
+      });
+    }
+
+    function searchProperties() {
+      let term = document.getElementById("search").value.toLowerCase();
+      let all = JSON.parse(localStorage.getItem("properties")) || [];
+      let filtered = all.filter(p => p.location.toLowerCase().includes(term));
+      showProperties(filtered);
+    }
+
+    function bookProperty(title) {
+      let properties = JSON.parse(localStorage.getItem("properties")) || [];
+      let index = properties.findIndex(p => p.title === title);
+
+      if (index !== -1) {
+        if (properties[index].booked) {
+          alert("Sorry, this property is already booked!");
+          return;
+        }
+
+        properties[index].booked = true;
+        localStorage.setItem("properties", JSON.stringify(properties));
+
+        alert(`✅ Booking confirmed for "${title}"!`);
+        showProperties();
+      }
+    }
+
+    function goToBookings() {
+      window.location.href = "my-bookings.html";
+    }
+
+    function logout() {
+      localStorage.removeItem("loggedInCustomer");
+      window.location.href = "index.html";
+    }
+
+    showProperties();
+  </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Rent to Own Properties</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Rent to Own Properties</h2>
+    <button class="btn" onclick="goToHome()">Home</button>
+    <input type="text" id="searchRentToOwn" placeholder="Search by location" onkeyup="searchRentToOwn()" />
+
+    <div class="properties-container" id="rentToOwnList"></div>
+  </div>
+
+  <script>
+    // Display all Rent-to-Own properties
+    function showRentToOwnProperties(filtered = null) {
+      let properties = JSON.parse(localStorage.getItem("properties")) || [];
+      // Only show properties with rentToOwn = true
+      properties = properties.filter(p => p.rentToOwn);
+
+      if (filtered) properties = filtered;
+
+      const list = document.getElementById("rentToOwnList");
+      list.innerHTML = "";
+
+      if (properties.length === 0) {
+        list.innerHTML = "<p>No Rent-to-Own properties available.</p>";
+        return;
+      }
+
+      properties.forEach(p => {
+        const isBooked = p.booked;
+        list.innerHTML += `
+          <div class="property-card">
+            <img src="${p.image}" alt="Property Image" />
+            <h4>${p.title}</h4>
+            <p>${p.location} | ₹${p.price}</p>
+            ${
+              isBooked
+                ? `<p style="color:red; font-weight:bold;">Booked</p>`
+                : `<button class="btn" onclick="bookProperty('${p.title}')">Book Now</button>`
+            }
+          </div>
+        `;
+      });
+    }
+
+    // Search functionality
+    function searchRentToOwn() {
+      const term = document.getElementById("searchRentToOwn").value.toLowerCase();
+      const all = JSON.parse(localStorage.getItem("properties")) || [];
+      const filtered = all.filter(p => p.rentToOwn && p.location.toLowerCase().includes(term));
+      showRentToOwnProperties(filtered);
+    }
+
+    // Booking function (same as in View Properties)
+    function bookProperty(title) {
+      let properties = JSON.parse(localStorage.getItem("properties")) || [];
+      let index = properties.findIndex(p => p.title === title);
+
+      if (index !== -1) {
+        if (properties[index].booked) {
+          alert("Sorry, this property is already booked!");
+          return;
+        }
+
+        properties[index].booked = true;
+        localStorage.setItem("properties", JSON.stringify(properties));
+
+        alert(`✅ Booking confirmed for "${title}"!`);
+        showRentToOwnProperties();
+      }
+    }
+
+    function goToHome() {
+      window.location.href = "index.html";
+    }
+
+    // Initial load
+    showRentToOwnProperties();
+  </script>
+</body>
+</html>

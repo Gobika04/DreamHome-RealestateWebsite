@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Bookings</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>My Bookings</h2>
+    <button class="btn" onclick="goBack()">⬅ Back</button>
+    <button class="btn" onclick="logout()">Logout</button>
+    <div id="bookingList"></div>
+  </div>
+
+  <script>
+    const customer = localStorage.getItem("loggedInCustomer");
+
+    function showBookings() {
+      let properties = JSON.parse(localStorage.getItem("properties")) || [];
+
+      // ✅ Filter only the properties booked by this logged-in customer
+      let myBookings = properties.filter(p => p.bookedBy === customer);
+
+      let list = document.getElementById("bookingList");
+      list.innerHTML = "";
+
+      if (myBookings.length === 0) {
+        list.innerHTML = "<p>You have not booked any properties yet.</p>";
+        return;
+      }
+
+      myBookings.forEach((p, i) => {
+        list.innerHTML += `
+          <div class="property-card">
+            <img src="${p.image}" alt="Property Image" />
+            <h4>${p.title}</h4>
+            <p>${p.location} | ₹${p.price}</p>
+            <p style="color:green; font-weight:bold;">Booked</p>
+            <button class="btn" onclick="cancelBooking('${p.title}')">Cancel Booking</button>
+          </div>`;
+      });
+    }
+
+    function cancelBooking(title) {
+      if (!confirm("Are you sure you want to cancel this booking?")) return;
+
+      let properties = JSON.parse(localStorage.getItem("properties")) || [];
+      let index = properties.findIndex(p => p.title === title && p.bookedBy === customer);
+
+      if (index !== -1) {
+        properties[index].booked = false;
+        properties[index].bookedBy = null;
+        localStorage.setItem("properties", JSON.stringify(properties));
+        alert(`❌ Booking canceled for "${title}".`);
+        showBookings();
+      }
+    }
+
+    function goBack() {
+      window.location.href = "customer-view.html";
+    }
+
+    function logout() {
+      localStorage.removeItem("loggedInCustomer");
+      window.location.href = "index.html";
+    }
+
+    showBookings();
+  </script>
+</body>
+</html>

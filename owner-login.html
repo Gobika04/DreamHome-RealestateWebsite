@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Owner Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Owner Login</h2>
+    <input type="text" id="ownerEmail" placeholder="Email" />
+    <input type="password" id="ownerPassword" placeholder="Password" />
+    <button class="btn" onclick="ownerLogin()">Login</button>
+    <p>New Owner? <a href="#" onclick="ownerSignup()">Signup</a></p>
+  </div>
+
+  <script>
+    function ownerSignup() {
+      let email = prompt("Enter your email:");
+      let pass = prompt("Enter your password:");
+      if (email && pass) {
+        let owners = JSON.parse(localStorage.getItem("owners")) || [];
+        if (owners.find(o => o.email === email)) return alert("Owner already exists!");
+        owners.push({ email, pass });
+        localStorage.setItem("owners", JSON.stringify(owners));
+        alert("Signup successful! Please login.");
+      }
+    }
+
+    function ownerLogin() {
+      let email = document.getElementById("ownerEmail").value;
+      let pass = document.getElementById("ownerPassword").value;
+      let owners = JSON.parse(localStorage.getItem("owners")) || [];
+      let found = owners.find(o => o.email === email && o.pass === pass);
+      if (found) {
+        localStorage.setItem("loggedInOwner", email);
+        window.location.href = "owner-dashboard.html";
+      } else {
+        alert("Invalid credentials!");
+      }
+    }
+  </script>
+</body>
+</html>
